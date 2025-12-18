@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terço Mariano</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --primary:#5b6cff;
+      --accent:#ffd166;
+      --text:#1f2937;
+      --muted:#6b7280;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;
+      background:linear-gradient(180deg,#eef1ff, var(--bg));
+      color:var(--text);
+    }
+    header{
+      padding:24px 16px 12px;
+      text-align:center;
+    }
+    header h1{
+      margin:0 0 6px;
+      font-size:1.25rem;
+      font-weight:700;
+    }
+    header p{
+      margin:0;
+      color:var(--muted);
+      font-size:0.9rem;
+    }
+    main{padding:12px}
+    .card{
+      background:var(--card);
+      border-radius:18px;
+      padding:14px;
+      box-shadow:0 8px 18px rgba(0,0,0,.08);
+      margin-bottom:14px;
+    }
+    .misterios{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .btn{
+      border:none;
+      border-radius:16px;
+      padding:16px 14px;
+      font-size:1rem;
+      font-weight:600;
+      background:#eef1ff;
+      color:var(--text);
+      cursor:pointer;
+      text-align:left;
+    }
+    .btn.destaque{
+      background:var(--primary);
+      color:#fff;
+      box-shadow:0 8px 18px rgba(91,108,255,.35);
+    }
+    .btn small{display:block; font-weight:500; opacity:.85}
+    .btn:active{transform:scale(.98)}
+    .hidden{display:none}
+    .voltar{
+      margin-bottom:10px;
+      background:none;
+      border:none;
+      color:var(--primary);
+      font-weight:600;
+      cursor:pointer;
+      font-size:0.95rem;
+    }
+    h2{margin:8px 0 10px; font-size:1.15rem}
+    h3{margin:16px 0 8px; font-size:1.05rem}
+    .oracao{
+      background:#f3f4ff;
+      border-left:4px solid var(--primary);
+      padding:14px;
+      border-radius:10px;
+      margin-bottom:12px;
+      font-size:0.95rem;
+      line-height:1.6;
+    }
+    footer{
+      text-align:center;
+      padding:14px 10px 22px;
+      color:var(--muted);
+      font-size:0.8rem;
+    }
+
+    .oracao-intencoes{
+    background:#fff7e6;           /* tom quente e suave */
+    border-left:4px solid #ffd166;
+    color:#6b4f1d;
+    font-style:italic;
+    }
+
+    .misterio-audio{
+    cursor:pointer;
+    }
+
+    .misterio-audio:active{
+    background:#e0e4ff;
+    }
+
+    .modo-descanso{
+    position:fixed;
+    inset:0;
+    background:#000;
+    opacity:.92;
+    z-index:9999;
+    }
+
+    .icone-descanso{
+    position:fixed;
+    top:12px;
+    right:14px;
+    font-size:1.4rem;
+    cursor:pointer;
+    z-index:10000;
+    user-select:none;
+    }
+
+    .oracao-misterio-roxo{
+    background:#f5effa;
+    border-left:4px solid #6f42c1;
+    color:#3d2b6e;
+    }
+
+
+  </style>
+</head>
+<body>
+  <div class="icone-descanso" onclick="ativarDescanso()">🌙</div>
+  <header>
+    <h1 id="saudacao"></h1>
+    <p>Vamos rezar o Santo Terço</p>
+  </header>
+
+  <main>
+    <!-- Tela inicial -->
+    <section id="tela-inicial" class="card">
+      <h2>Mistérios do dia</h2>
+      <div class="misterios">
+        <button class="btn" data-tipo="gozosos">Mistérios Gozosos<small>Segunda e Sábado</small></button>
+        <button class="btn" data-tipo="dolorosos">Mistérios Dolorosos<small>Terça e Sexta</small></button>
+        <button class="btn" data-tipo="gloriosos">Mistérios Gloriosos<small>Quarta e Domingo</small></button>
+        <button class="btn" data-tipo="luminosos">Mistérios Luminosos<small>Quinta-feira</small></button>
+      </div>
+    </section>
+
+    <!-- Tela do terço -->
+    <section id="tela-terco" class="card hidden">
+      <button class="voltar" onclick="voltar()">← Voltar</button>
+      <h2 id="titulo-terco"></h2>
+      <div id="conteudo-terco"></div>
+    </section>
+  </main>
+
+  <footer>
+    Santo Terço 
+  </footer>
+
+  <script>
+    const nome = 'Lorena';
+
+    function definirSaudacao(){
+      const h = new Date().getHours();
+      let s = 'Bom dia';
+      if(h >= 12 && h < 18) s = 'Boa tarde';
+      if(h >= 18 || h < 5) s = 'Boa noite';
+      document.getElementById('saudacao').innerText = `${s}, ${nome}`;
+    }
+
+    const dia = new Date().getDay(); // 0=Domingo
+    const misterioDoDia = {
+      0:'gloriosos',
+      1:'gozosos',
+      2:'dolorosos',
+      3:'gloriosos',
+      4:'luminosos',
+      5:'dolorosos',
+      6:'gozosos'
+    }[dia];
+
+    const textos = {
+
+      inicio:[
+        {t:'Sinal da Cruz',c:'Em nome do Pai, do Filho e do Espírito Santo. Amém.'},
+        {t:'Oferecimento',c:'Divino Jesus, nós Vos oferecemos este terço que vamos rezar, meditando nos mistérios da nossa redenção. Concedei-nos, por intercessão da Virgem Maria, Mãe de Deus e nossa Mãe, as virtudes que nos são necessárias para bem rezá-lo e a graça de ganharmos as indulgências desta santa devoção. Amém.'},
+        {t:'Intenções Pessoais',c:'Neste momento, faça silêncio e apresente a Deus, no seu coração, as suas intenções pessoais.', classe:'oracao-intencoes'},
+        {t:'Credo',c:'Creio em Deus Pai todo-poderoso, Criador do céu e da terra; e em Jesus Cristo, seu único Filho, nosso Senhor; que foi concebido pelo poder do Espírito Santo; nasceu da Virgem Maria; padeceu sob Pôncio Pilatos, foi crucificado, morto e sepultado; desceu à mansão dos mortos; ressuscitou ao terceiro dia; subiu aos céus; está sentado à direita de Deus Pai todo-poderoso, donde há de vir a julgar os vivos e os mortos. Creio no Espírito Santo, na santa Igreja Católica, na comunhão dos santos, na remissão dos pecados, na ressurreição da carne e na vida eterna. Amém.'},
+        {t:'Pai-Nosso',c:'Pai nosso que estais no céu, santificado seja o vosso nome; venha a nós o vosso Reino; seja feita a vossa vontade, assim na terra como no céu. O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal. Amém.'},
+        {t:'Ângelus',c:`O Anjo do Senhor anunciou a Maria.  
+        E ela concebeu do Espírito Santo.  
+
+        Ave Maria...  
+
+        Eis aqui a serva do Senhor.  
+        Faça-se em mim segundo a vossa palavra.  
+
+        Ave Maria...  
+
+        E o Verbo de Deus se fez carne.  
+        E habitou entre nós.  
+
+        Ave Maria...`},
+        {t:'Glória',c:'Glória ao Pai, ao Filho e ao Espírito Santo, como era no princípio, agora e sempre. Amém.'}
+      ],
+      gozosos:[
+        'A Anunciação do Anjo a Maria',
+        'A Visitação de Maria a Isabel',
+        'O Nascimento de Jesus',
+        'A Apresentação do Menino Jesus no Templo',
+        'A Perda e o Encontro de Jesus no Templo'
+      ],
+      dolorosos:[
+        'A Agonia de Jesus no Horto',
+        'A Flagelação de Jesus',
+        'A Coroação de Espinhos',
+        'Jesus carrega a Cruz',
+        'A Crucificação e Morte de Jesus'
+      ],
+      gloriosos:[
+        'A Ressurreição de Jesus',
+        'A Ascensão de Jesus ao Céu',
+        'A Vinda do Espírito Santo',
+        'A Assunção de Maria',
+        'A Coroação de Maria no Céu'
+      ],
+      luminosos:[
+        'O Batismo de Jesus no Jordão',
+        'As Bodas de Caná',
+        'O Anúncio do Reino de Deus',
+        'A Transfiguração de Jesus',
+        'A Instituição da Eucaristia'
+      ],
+      final:[
+        {t:'Agradecimento',c:'Infinitas graças Vos damos, soberana Rainha, pelos benefícios que todos os dias recebemos de vossas mãos liberais. Dignai-vos, agora e para sempre, tomar-nos debaixo de vosso poderoso amparo e, para mais vos obrigar, vos saudamos com uma Salve Rainha.'},
+        {t:'Salve Rainha',c:'Salve, Rainha, Mãe de misericórdia, vida, doçura e esperança nossa, salve. A vós bradamos, os degredados filhos de Eva; a vós suspiramos, gemendo e chorando neste vale de lágrimas. Eia, pois, advogada nossa, esses vossos olhos misericordiosos a nós volvei; e depois deste desterro mostrai-nos Jesus, bendito fruto do vosso ventre. Ó clemente, ó piedosa, ó doce sempre Virgem Maria. Rogai por nós Santa mãe de Deus. Para que sejamos dignos das promessas de cristo. Amém'},
+        {t:'Sinal da Cruz Final',c:'Em nome do Pai, do Filho e do Espírito Santo. Amém.'}
+      ]
+    };
+
+    document.querySelectorAll('.btn').forEach(btn=>{
+      const tipo = btn.dataset.tipo;
+      if(tipo === misterioDoDia) btn.classList.add('destaque');
+      btn.addEventListener('click',()=>abrirTerco(tipo));
+    });
+
+    function abrirTerco(tipo){
+      document.getElementById('tela-inicial').classList.add('hidden');
+      document.getElementById('tela-terco').classList.remove('hidden');
+      document.getElementById('titulo-terco').innerText = `Mistérios ${tipo.charAt(0).toUpperCase()+tipo.slice(1)}`;
+
+      const div = document.getElementById('conteudo-terco');
+      div.innerHTML = '';
+
+      textos.inicio.forEach(o=>{
+        div.innerHTML += `<div class="oracao ${o.classe || ''}"><strong>${o.t}</strong><br>${o.c}</div>`;
+      });
+
+
+
+      textos[tipo].forEach((m, i) => {
+        const numero = i + 1;
+        const audioSrc = `audios/${tipo}-${numero}.mp3`;
+
+        div.innerHTML += `
+            <h3>${numero}º Mistério</h3>
+            <div class="oracao misterio-audio oracao-misterio-roxo" onclick="tocarAudio('${audioSrc}', this)">
+            <strong>${m}</strong><br><br>
+            <em>Toque para ouvir a meditação.</em><br><br>
+            <em>Reza-se: 1 Pai-Nosso, 10 Ave-Marias e 1 Glória.</em>
+            <audio src="${audioSrc}"></audio>
+            </div>
+        `;
+    });
+
+      textos.final.forEach(o=>{
+        div.innerHTML += `<div class=\"oracao\"><strong>${o.t}</strong><br>${o.c}</div>`;
+      });
+    }
+
+    function voltar(){
+      document.getElementById('tela-terco').classList.add('hidden');
+      document.getElementById('tela-inicial').classList.remove('hidden');
+    }
+
+    let audioAtual = null;
+
+    function tocarAudio(src, elemento){
+    const audio = elemento.querySelector('audio');
+
+    if(audioAtual && audioAtual !== audio){
+        audioAtual.pause();
+        audioAtual.currentTime = 0;
+    }
+
+    if(audio.paused){
+        audio.play();
+        audioAtual = audio;
+    } else {
+        audio.pause();
+    }
+    }
+
+    function ativarDescanso(){
+    const d = document.createElement('div');
+    d.className = 'modo-descanso';
+    d.onclick = () => d.remove();
+    document.body.appendChild(d);
+    }
+
+
+    definirSaudacao();
+  </script>
+</body>
+</html>
